@@ -38,8 +38,14 @@ public class Dipendente {
 
     @NotBlank(message = "L'email è obbligatoria")
     @Email(message = "L'email deve essere valida")
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String email;
+
+    @Column(nullable = false)
+    private String password;
+
+    @Column(nullable = false)
+    private String ruolo = "USER"; // USER o ADMIN
 
     @Column(name = "immagine_profilo_path")
     private String immagineProfiloPath;

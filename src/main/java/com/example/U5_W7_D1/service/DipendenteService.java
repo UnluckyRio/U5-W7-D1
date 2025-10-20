@@ -5,6 +5,7 @@ import com.example.U5_W6_D5.exception.ConflictException;
 import com.example.U5_W6_D5.exception.ResourceNotFoundException;
 import com.example.U5_W6_D5.repository.DipendenteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -21,11 +22,18 @@ public class DipendenteService {
     @Autowired
     private CloudinaryService cloudinaryService;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     // CREATE - Crea un nuovo dipendente
     public Dipendente createDipendente(Dipendente dipendente) {
         // Verifica che username ed email non siano già utilizzati
         if (dipendenteRepository.existsByUsername(dipendente.getUsername())) {
             throw new ConflictException("Username già esistente: " + dipendente.getUsername());
+            // Cripta la password prima di salvare
+            if (dipendente.getPassword() != null) {
+                dipendente.setPassword(passwordEncoder.encode(dipendente.getPassword()));
+            }
         }
         if (dipendenteRepository.existsByEmail(dipendente.getEmail())) {
             throw new ConflictException("Email già esistente: " + dipendente.getEmail());

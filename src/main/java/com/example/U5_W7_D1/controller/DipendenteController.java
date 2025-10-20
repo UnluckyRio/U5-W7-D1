@@ -1,5 +1,6 @@
 package com.example.U5_W6_D5.controller;
 
+import com.example.U5_W6_D5.dto.DipendenteRequestDTO;
 import com.example.U5_W6_D5.entity.Dipendente;
 import com.example.U5_W6_D5.exception.ResourceNotFoundException;
 import com.example.U5_W6_D5.service.DipendenteService;
@@ -30,7 +31,15 @@ public class DipendenteController {
      * POST /api/dipendenti
      */
     @PostMapping
-    public ResponseEntity<Dipendente> createDipendente(@Valid @RequestBody Dipendente dipendente) {
+    public ResponseEntity<Dipendente> createDipendente(@Valid @RequestBody DipendenteRequestDTO dipendenteDTO) {
+        Dipendente dipendente = new Dipendente();
+        dipendente.setUsername(dipendenteDTO.getUsername());
+        dipendente.setNome(dipendenteDTO.getNome());
+        dipendente.setCognome(dipendenteDTO.getCognome());
+        dipendente.setEmail(dipendenteDTO.getEmail());
+        dipendente.setPassword(dipendenteDTO.getPassword());
+        dipendente.setRuolo(dipendenteDTO.getRuolo());
+
         Dipendente nuovoDipendente = dipendenteService.createDipendente(dipendente);
         return new ResponseEntity<>(nuovoDipendente, HttpStatus.CREATED);
     }
