@@ -28,9 +28,16 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/api/dipendenti/**").authenticated()
+                        // Dipendenti - Solo ADMIN può creare, modificare ed eliminare
+                        .requestMatchers("/api/dipendenti").hasRole("ADMIN") // GET all / POST
+                        .requestMatchers("/api/dipendenti/{id}").hasAnyRole("USER", "ADMIN") // GET by id
+                        .requestMatchers("/api/dipendenti/username/**").hasAnyRole("USER", "ADMIN")
+                        // Viaggi - Solo ADMIN può creare, modificare ed eliminare; USER può solo leggere
+                        .requestMatchers("/api/viaggi").permitAll() // GET all
+                        .requestMatchers("/api/viaggi/{id}").permitAll() // GET by id
+                        .requestMatchers("/api/viaggi/**").hasRole("ADMIN") // Altri metodi solo ADMIN
+                        // Prenotazioni - USER può creare e vedere le proprie, ADMIN può tutto
                         .requestMatchers("/api/prenotazioni/**").authenticated()
-                        .requestMatchers("/api/viaggi/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

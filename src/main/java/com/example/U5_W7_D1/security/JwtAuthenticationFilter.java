@@ -9,14 +9,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.Collections;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -42,10 +40,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 Dipendente dipendente = dipendenteRepository.findByEmail(email)
                         .orElseThrow(() -> new ResourceNotFoundException("Dipendente non trovato"));
 
-                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                CustomUserDetails userDetails = new CustomUserDetails(
+                        dipendente.getId(),
                         dipendente.getEmail(),
+                        dipendente.getPassword(),
+                        dipendente.getRuolo()
+                );
+
+                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                        userDetails,
                         null,
-                        Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + dipendente.getRuolo()))
+                        userDetails.getAuthorities()
                 );
 
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

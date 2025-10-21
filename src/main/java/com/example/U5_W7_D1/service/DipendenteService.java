@@ -30,14 +30,16 @@ public class DipendenteService {
         // Verifica che username ed email non siano già utilizzati
         if (dipendenteRepository.existsByUsername(dipendente.getUsername())) {
             throw new ConflictException("Username già esistente: " + dipendente.getUsername());
-            // Cripta la password prima di salvare
-            if (dipendente.getPassword() != null) {
-                dipendente.setPassword(passwordEncoder.encode(dipendente.getPassword()));
-            }
         }
         if (dipendenteRepository.existsByEmail(dipendente.getEmail())) {
             throw new ConflictException("Email già esistente: " + dipendente.getEmail());
         }
+
+        // Cripta la password prima di salvare
+        if (dipendente.getPassword() != null) {
+            dipendente.setPassword(passwordEncoder.encode(dipendente.getPassword()));
+        }
+
         return dipendenteRepository.save(dipendente);
     }
 
@@ -79,6 +81,11 @@ public class DipendenteService {
                     dipendente.setUsername(dipendenteAggiornato.getUsername());
                     dipendente.setNome(dipendenteAggiornato.getNome());
                     dipendente.setCognome(dipendenteAggiornato.getCognome());
+
+                    // Se la password è stata modificata, crittografala
+                    if (dipendenteAggiornato.getPassword() != null && !dipendenteAggiornato.getPassword().isEmpty()) {
+                        dipendente.setPassword(passwordEncoder.encode(dipendenteAggiornato.getPassword()));
+                    }
                     dipendente.setEmail(dipendenteAggiornato.getEmail());
                     dipendente.setImmagineProfiloPath(dipendenteAggiornato.getImmagineProfiloPath());
 
@@ -107,6 +114,9 @@ public class DipendenteService {
                     if (dipendenteAggiornato.getEmail() != null) {
                         if (!dipendente.getEmail().equals(dipendenteAggiornato.getEmail()) &&
                                 dipendenteRepository.existsByEmail(dipendenteAggiornato.getEmail())) {
+                            if (dipendenteAggiornato.getPassword() != null && !dipendenteAggiornato.getPassword().isEmpty()) {
+                                dipendente.setPassword(passwordEncoder.encode(dipendenteAggiornato.getPassword()));
+                            }
                             throw new ConflictException("Email già esistente: " + dipendenteAggiornato.getEmail());
                         }
                         dipendente.setEmail(dipendenteAggiornato.getEmail());
